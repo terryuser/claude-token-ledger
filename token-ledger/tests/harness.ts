@@ -23,6 +23,8 @@ export type World = {
   submitted: string[]
   /** Model requests that reached the (fake) model, per loop: `main` or the subagent's id. */
   sent: string[]
+  /** Settings the plugin changed through `$.config.set`, by key. */
+  config: Record<string, unknown>
 }
 
 export const setupWorld = (on: On, fiveHour = 9): World => {
@@ -35,6 +37,7 @@ export const setupWorld = (on: On, fiveHour = 9): World => {
     aborted: [],
     submitted: [],
     sent: [],
+    config: {},
   }
   mock.store(on)
   mock.env(on, { USERPROFILE: 'C:\\Users\\me' })
@@ -72,6 +75,10 @@ export const setupWorld = (on: On, fiveHour = 9): World => {
   on('ui.toast', () => ({ value: undefined }))
   on('command.register', () => ({ value: {} as never }))
   on('tool.register', () => ({ value: {} as never }))
+  on('config.set', ($, e) => {
+    world.config[e.key] = e.value
+    return { value: e.value }
+  })
   on('turn.abort', ($, e) => {
     world.aborted.push(e.turnId)
     return { value: undefined }

@@ -3,6 +3,16 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-03
+
+### Added
+- A quick toggle for auto-resume: `/tokens auto` flips it, `/tokens auto on|off` sets it, and Claude can switch
+  it when asked. It is the same `autoResume` setting that `/config` shows.
+
+### Fixed
+- With auto-resume off, subagents stayed blocked after the limit had reset, until Resume was pressed. They are
+  now held only until the reset.
+
 ## [0.5.0] - 2026-11-23
 
 ### Added
@@ -52,6 +62,7 @@ First public release.
   `token-usage` skill, so Claude can answer usage questions in plain words.
 - Settings: `pauseAtPercent`, `autoResume`.
 
+[0.5.1]: https://github.com/terryuser/claude-token-ledger/releases/tag/v0.5.1
 [0.5.0]: https://github.com/terryuser/claude-token-ledger/releases/tag/v0.5.0
 [0.4.2]: https://github.com/terryuser/claude-token-ledger/releases/tag/v0.4.2
 [0.4.1]: https://github.com/terryuser/claude-token-ledger/releases/tag/v0.4.1

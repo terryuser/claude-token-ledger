@@ -66,7 +66,8 @@ claude plugin install token-ledger@token-ledger --scope user
 | `/tokens-report [today\|yesterday\|week\|month\|window\|session\|all]` | Usage by project, model and day |
 | `/tokens-status` | This session, the 5-hour window and the pause state |
 | `/tokens resume` | Continue a paused session now |
-| `/tokens cancel` | Stay paused, with no auto-resume |
+| `/tokens cancel` | Stay paused, with no auto-resume this time |
+| `/tokens auto [on\|off]` | Turn auto-resume on or off from now on; `/tokens auto` alone flips it |
 | `/tokens limit <50-100>` | Change the pause threshold |
 
 You can also just ask Claude. The plugin gives it two tools, `usage_report` and `usage_control`, and a skill

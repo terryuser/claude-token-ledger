@@ -29,12 +29,15 @@ const STATUS_COMMAND = 'tokens-status'
 // Tools the model calls when the person asks in plain words; listed as mcp__token-ledger__<name>.
 const REPORT_TOOL = 'usage_report'
 const CONTROL_TOOL = 'usage_control'
-const CONTROL_ACTIONS = ['status', 'set_threshold', 'resume', 'cancel_resume', 'show_band', 'hide_band'] as const
+const CONTROL_ACTIONS = [
+  'status', 'set_threshold', 'resume', 'cancel_resume', 'auto_resume_on', 'auto_resume_off', 'show_band', 'hide_band',
+] as const
 type ControlAction = (typeof CONTROL_ACTIONS)[number]
 const WINDOWS_KEY = 'windows'
 const SESSIONS_KEY = 'sessions'
 const PAUSES_KEY = 'pauses'
 const THRESHOLD_KEY = 'token-ledger.pauseAtPercent'
+const AUTO_RESUME_KEY = 'token-ledger.autoResume'
 
 const asArray = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : [])
 const asRecord = <T,>(value: unknown): Record<string, T> =>
@@ -251,6 +254,12 @@ async function control(
       await $.config.set({ key: THRESHOLD_KEY, value: next })
       return `Pausing at ${next}% of the 5-hour or weekly limit.`
     }
+    case 'auto_resume_on':
+    case 'auto_resume_off': {
+      const isOn = action === 'auto_resume_on'
+      await $.config.set({ key: AUTO_RESUME_KEY, value: isOn })
+      return `Auto-resume ${isOn ? 'on: a paused session continues by itself after the reset' : 'off: a paused session waits for Resume now'}.`
+    }
     case 'show_band':
     case 'hide_band': {
       const hidden = await update($, isHidden, () => action === 'hide_band')
@@ -264,8 +273,8 @@ async function control(
 async function registerCommandsAndTools($: EngineInterface): Promise<void> {
   await $.command.register({
     name: COMMAND,
-    description: 'Token band: toggle · resume · cancel · limit <50-100>',
-    argumentHint: '[resume | cancel | limit <n>]',
+    description: 'Token band: toggle · resume · cancel · auto on|off · limit <50-100>',
+    argumentHint: '[resume | cancel | auto [on|off] | limit <n>]',
   })
   await $.command.register({
     name: REPORT_COMMAND,
@@ -293,7 +302,9 @@ async function registerCommandsAndTools($: EngineInterface): Promise<void> {
     description:
       'Check or change the token-ledger usage-limit pause: `status` (session, 5-hour window, pause state), ' +
       '`set_threshold` (value 50-100: pause at that % of the 5-hour or weekly limit), `resume` (clear a pause ' +
-      'and carry on), `cancel_resume` (stay paused, no auto-resume), `show_band` / `hide_band`.',
+      'and carry on), `cancel_resume` (stay paused, no auto-resume this time), `auto_resume_on` / ' +
+      '`auto_resume_off` (whether a paused session continues by itself after the reset, from now on), ' +
+      '`show_band` / `hide_band`.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -345,6 +356,10 @@ export const register: Register = (on, options) => {
     const verbs: Record<string, ControlAction> = { resume: 'resume', cancel: 'cancel_resume', limit: 'set_threshold' }
     const action = verbs[verb]
     if (action) return { text: await control($, action, value, { ...settings, isModel: false }) }
+    if (verb === 'auto') {
+      const isOn = value === 'on' || (value !== 'off' && !autoResume) // bare `auto` flips it
+      return { text: await control($, isOn ? 'auto_resume_on' : 'auto_resume_off', '', { ...settings, isModel: false }) }
+    }
 
     const hidden = await update($, isHidden, h => !h)
     return { text: `Token band ${hidden ? 'hidden' : 'shown'}. Pause at ${threshold}%. Log: ${await logDir($)}` }
@@ -382,7 +397,7 @@ export const register: Register = (on, options) => {
     // request is never sent, and a reply with no tool calls ends the subagent, which
     // hands this note to its parent.
     const held = e.agentId === undefined ? null : await read($, pause)
-    if (held) {
+    if (held && (await $.clock.now()) < Date.parse(held.resetsAt)) {
       const resumeAt = autoResume ? localTime(held.resumeAt).slice(11, 16) : null
       const note = subagentHoldNote(held, resumeAt)
       yield { kind: 'text', index: 0, text: note }

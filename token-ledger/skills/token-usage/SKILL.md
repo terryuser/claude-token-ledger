@@ -14,7 +14,8 @@ session near the 5-hour or weekly plan limit, then resume it after the reset. Tw
 | Where things stand now | `mcp__token-ledger__usage_control` `{ "action": "status" }` |
 | Change when it pauses | `usage_control` `{ "action": "set_threshold", "value": 90 }` (50–100) |
 | Carry on after a pause | `usage_control` `{ "action": "resume" }`, then continue the paused task yourself |
-| Stay paused, no auto-resume | `usage_control` `{ "action": "cancel_resume" }` |
+| Stay paused, no auto-resume this time | `usage_control` `{ "action": "cancel_resume" }` |
+| Turn auto-resume on / off for good | `usage_control` `{ "action": "auto_resume_on" }` / `{ "action": "auto_resume_off" }` |
 | Show / hide the band | `usage_control` `{ "action": "show_band" }` / `{ "action": "hide_band" }` |
 
 ## How to answer
@@ -28,5 +29,5 @@ session near the 5-hour or weekly plan limit, then resume it after the reset. Tw
 - Never change the threshold or cancel an auto-resume unless the person asked for it.
 
 Slash commands do the same without the model: `/tokens-report [period]`, `/tokens-status`,
-`/tokens [resume | cancel | limit <n>]`, and `/tokens` alone toggles the band.
+`/tokens [resume | cancel | auto [on|off] | limit <n>]`, and `/tokens` alone toggles the band.
 Raw CSV logs live in `~/.claude/token-log/` (per-request rows, `sessions.csv`, `windows.csv`).

@@ -196,3 +196,35 @@ test('main-chat prompts typed while paused still go through', async ($, on) => {
   await step($, 0, 't2')
   expect(world.sent).toEqual(['main', 'main'])
 })
+
+test('auto-resume can be switched by command and by Claude', async ($, on) => {
+  const world = setupWorld(on, 10)
+  await bootSession($, on)
+  const key = 'token-ledger.autoResume'
+
+  await $.command.run({ command: 'tokens', args: 'auto off' } as never)
+  expect(world.config[key]).toBe(false)
+  await $.command.run({ command: 'tokens', args: 'auto on' } as never)
+  expect(world.config[key]).toBe(true)
+  await $.command.run({ command: 'tokens', args: 'auto' } as never) // on by default, so a bare `auto` turns it off
+  expect(world.config[key]).toBe(false)
+
+  await $.tool.call({ tool: 'mcp__token-ledger__usage_control', input: { action: 'auto_resume_on' } } as never)
+  expect(world.config[key]).toBe(true)
+})
+
+test('with auto-resume off, subagents are held only until the limit resets', { options: { autoResume: false } }, async ($, on) => {
+  const world = setupWorld(on, 96)
+  await bootSession($, on)
+  world.callsTools = true
+  await $.turn.start({ text: 'refactor', turnId: 't1' })
+  await step($, 0) // pauses
+
+  await step($, 0, 'sub-turn', 'a1')
+  expect(world.sent).toEqual(['main']) // held before the reset
+
+  await world.clock.set(Date.parse(RESETS) + 60_000)
+  await step($, 1, 'sub-turn', 'a1')
+  expect(world.sent).toEqual(['main', 'a1']) // after the reset it runs, though the pause was never cleared
+  expect(world.submitted).toEqual([]) // and no auto-resume prompt was sent
+})
