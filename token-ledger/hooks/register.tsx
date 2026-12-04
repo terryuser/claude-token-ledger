@@ -273,8 +273,8 @@ async function control(
 async function registerCommandsAndTools($: EngineInterface): Promise<void> {
   await $.command.register({
     name: COMMAND,
-    description: 'Token band: toggle · resume · cancel · auto on|off · limit <50-100>',
-    argumentHint: '[resume | cancel | auto [on|off] | limit <n>]',
+    description: 'Token band: toggle · resume · cancel · limit <50-100>',
+    argumentHint: '[resume | cancel | limit <n>]',
   })
   await $.command.register({
     name: REPORT_COMMAND,
@@ -356,10 +356,6 @@ export const register: Register = (on, options) => {
     const verbs: Record<string, ControlAction> = { resume: 'resume', cancel: 'cancel_resume', limit: 'set_threshold' }
     const action = verbs[verb]
     if (action) return { text: await control($, action, value, { ...settings, isModel: false }) }
-    if (verb === 'auto') {
-      const isOn = value === 'on' || (value !== 'off' && !autoResume) // bare `auto` flips it
-      return { text: await control($, isOn ? 'auto_resume_on' : 'auto_resume_off', '', { ...settings, isModel: false }) }
-    }
 
     const hidden = await update($, isHidden, h => !h)
     return { text: `Token band ${hidden ? 'hidden' : 'shown'}. Pause at ${threshold}%. Log: ${await logDir($)}` }
@@ -463,6 +459,9 @@ export const register: Register = (on, options) => {
         now: at,
         columns: e.props.bodyColumns,
         pause: paused && { record: paused, autoResume, onResume: () => resumeNow($), onCancel: () => cancelPause($) },
+        autoResume,
+        onToggleAutoResume: () =>
+          void control($, autoResume ? 'auto_resume_off' : 'auto_resume_on', '', { ...settings, isModel: false }),
       },
     )
   })

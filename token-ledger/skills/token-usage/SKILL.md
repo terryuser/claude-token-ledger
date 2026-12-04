@@ -29,5 +29,5 @@ session near the 5-hour or weekly plan limit, then resume it after the reset. Tw
 - Never change the threshold or cancel an auto-resume unless the person asked for it.
 
 Slash commands do the same without the model: `/tokens-report [period]`, `/tokens-status`,
-`/tokens [resume | cancel | auto [on|off] | limit <n>]`, and `/tokens` alone toggles the band.
+`/tokens [resume | cancel | limit <n>]`, and `/tokens` alone toggles the band.
 Raw CSV logs live in `~/.claude/token-log/` (per-request rows, `sessions.csv`, `windows.csv`).

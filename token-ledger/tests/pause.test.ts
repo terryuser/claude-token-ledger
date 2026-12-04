@@ -197,18 +197,13 @@ test('main-chat prompts typed while paused still go through', async ($, on) => {
   expect(world.sent).toEqual(['main', 'main'])
 })
 
-test('auto-resume can be switched by command and by Claude', async ($, on) => {
+test('Claude can switch auto-resume when asked', async ($, on) => {
   const world = setupWorld(on, 10)
   await bootSession($, on)
   const key = 'token-ledger.autoResume'
 
-  await $.command.run({ command: 'tokens', args: 'auto off' } as never)
+  await $.tool.call({ tool: 'mcp__token-ledger__usage_control', input: { action: 'auto_resume_off' } } as never)
   expect(world.config[key]).toBe(false)
-  await $.command.run({ command: 'tokens', args: 'auto on' } as never)
-  expect(world.config[key]).toBe(true)
-  await $.command.run({ command: 'tokens', args: 'auto' } as never) // on by default, so a bare `auto` turns it off
-  expect(world.config[key]).toBe(false)
-
   await $.tool.call({ tool: 'mcp__token-ledger__usage_control', input: { action: 'auto_resume_on' } } as never)
   expect(world.config[key]).toBe(true)
 })

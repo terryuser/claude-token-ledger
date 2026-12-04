@@ -7,6 +7,9 @@
 //   │                       35% used  ·  resets 03:40  ·  1h 55m left              │
 //   ╰──────────────────────────────────────────────────────────────────────────╯
 //
+// A slim top line carries the title and, at the top right, the auto-resume toggle:
+//   │ Token usage                                                  [ Auto-resume: On ] │
+//
 // Each bar has one quieter line beneath it, starting at the bar's left edge: the
 // legend under the session bar, the window's status under the meter.
 //
@@ -49,6 +52,9 @@ export type BandModel = {
   /** The band's usable width (`e.props.bodyColumns`). */
   columns: number
   pause: PauseModel | null
+  /** The auto-resume setting, shown and flipped by the toggle at the top right. */
+  autoResume: boolean
+  onToggleAutoResume: () => void
 }
 
 /** One coloured run of a bar, `cells` wide. */
@@ -95,7 +101,10 @@ export const meterSegments = (fraction: number, width: number, tone: Color): Bar
   ].filter(s => s.cells > 0)
 }
 
-export function bandView({ Box, Text, Button }: BandElements, { snapshot, now, columns, pause }: BandModel) {
+export function bandView(
+  { Box, Text, Button }: BandElements,
+  { snapshot, now, columns, pause, autoResume, onToggleAutoResume }: BandModel,
+) {
   const isNarrow = Math.max(20, columns - CHROME) < NARROW
   const barWidth = barWidthFor(columns)
   const w = snapshot.window
@@ -217,6 +226,10 @@ export function bandView({ Box, Text, Button }: BandElements, { snapshot, now, c
       paddingX={1}
       width={columns}
     >
+      <Box key="header" justifyContent="space-between" alignItems="center">
+        <Text dimColor>Token usage</Text>
+        <Button key="auto-resume" label={`Auto-resume: ${autoResume ? 'On' : 'Off'}`} onPress={onToggleAutoResume} />
+      </Box>
       {pause && pauseBlock(pause)}
       {sessionRow}
       {snapshot.session.requests > 0 && legendRow}

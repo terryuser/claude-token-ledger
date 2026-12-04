@@ -3,6 +3,12 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.5.2] - 2026-12-04
+
+### Changed
+- Auto-resume is switched with an **Auto-resume: On / Off** button at the top right of the band, under a slim
+  "Token usage" title line. The typed `/tokens auto` command from 0.5.1 is removed; asking Claude still works.
+
 ## [0.5.1] - 2026-12-03
 
 ### Added
@@ -62,6 +68,7 @@ First public release.
   `token-usage` skill, so Claude can answer usage questions in plain words.
 - Settings: `pauseAtPercent`, `autoResume`.
 
+[0.5.2]: https://github.com/terryuser/claude-token-ledger/releases/tag/v0.5.2
 [0.5.1]: https://github.com/terryuser/claude-token-ledger/releases/tag/v0.5.1
 [0.5.0]: https://github.com/terryuser/claude-token-ledger/releases/tag/v0.5.0
 [0.4.2]: https://github.com/terryuser/claude-token-ledger/releases/tag/v0.4.2

@@ -99,6 +99,29 @@ test('while paused the band says why and Resume now continues', async ($, on) =>
   }
 })
 
+test('the toggle at the top right shows auto-resume and flips it', async ($, on) => {
+  const world = setupWorld(on, 20)
+  await step($, 0)
+
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ plugin: 'token-ledger', surface, component: 'AbovePrompt', props: bandProps(100) })
+    expect((await ui.find({ key: 'auto-resume' }))?.props.label).toBe('Auto-resume: On')
+    await ui.press({ key: 'auto-resume' })
+    expect(world.config['token-ledger.autoResume']).toBe(false)
+    await ui.unmount()
+  }
+})
+
+test('the toggle reads Off when auto-resume is off, and a press turns it on', { options: { autoResume: false } }, async ($, on) => {
+  const world = setupWorld(on, 20)
+  await step($, 0)
+  const ui = await $.ui.mount({ plugin: 'token-ledger', surface: 'desktop', component: 'AbovePrompt', props: bandProps(100) })
+  expect((await ui.find({ key: 'auto-resume' }))?.props.label).toBe('Auto-resume: Off')
+  await ui.press({ key: 'auto-resume' })
+  expect(world.config['token-ledger.autoResume']).toBe(true)
+  await ui.unmount()
+})
+
 describe('layout', () => {
   test('both bars share one width, and the meter splits it exactly', async () => {
     expect(barWidthFor(140)).toBe(64) // capped
